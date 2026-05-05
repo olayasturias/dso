@@ -23,6 +23,14 @@
 
 
 #pragma once
+#ifdef _WIN32
+#ifndef _WINSOCK2API_
+#ifndef _TIMEVAL_DEFINED
+struct timeval { long tv_sec; long tv_usec; };
+#define _TIMEVAL_DEFINED
+#endif
+#endif
+#endif
 #include <pangolin/pangolin.h>
 #include "boost/thread.hpp"
 #include "util/MinimalImage.h"
@@ -34,8 +42,8 @@
 namespace dso
 {
 
-class FrameHessian;
-class CalibHessian;
+struct FrameHessian;
+struct CalibHessian;
 class FrameShell;
 
 

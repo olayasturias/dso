@@ -29,8 +29,13 @@
 
 #include <sstream>
 #include <fstream>
-#include <dirent.h>
 #include <algorithm>
+
+#ifdef _WIN32
+  #include <windows.h>
+#else
+  #include <dirent.h>
+#endif
 
 #include "util/Undistort.h"
 #include "IOWrapper/ImageRW.h"
@@ -47,30 +52,39 @@ using namespace dso;
 
 inline int getdir (std::string dir, std::vector<std::string> &files)
 {
+#ifdef _WIN32
+    std::string pattern = dir + (dir.back() == '\\' || dir.back() == '/' ? "" : "\\") + "*";
+    WIN32_FIND_DATAA fdata;
+    HANDLE hFind = FindFirstFileA(pattern.c_str(), &fdata);
+    if (hFind == INVALID_HANDLE_VALUE) return -1;
+    do {
+        std::string name(fdata.cFileName);
+        if (name != "." && name != "..") files.push_back(name);
+    } while (FindNextFileA(hFind, &fdata));
+    FindClose(hFind);
+#else
     DIR *dp;
     struct dirent *dirp;
-    if((dp  = opendir(dir.c_str())) == NULL)
-    {
-        return -1;
-    }
-
+    if((dp = opendir(dir.c_str())) == NULL) return -1;
     while ((dirp = readdir(dp)) != NULL) {
-    	std::string name = std::string(dirp->d_name);
-
-    	if(name != "." && name != "..")
-    		files.push_back(name);
+        std::string name = std::string(dirp->d_name);
+        if(name != "." && name != "..") files.push_back(name);
     }
     closedir(dp);
-
+#endif
 
     std::sort(files.begin(), files.end());
 
-    if(dir.at( dir.length() - 1 ) != '/') dir = dir+"/";
-	for(unsigned int i=0;i<files.size();i++)
-	{
-		if(files[i].at(0) != '/')
-			files[i] = dir + files[i];
-	}
+    char sep = '/';
+#ifdef _WIN32
+    sep = '\\';
+#endif
+    if(dir.back() != '/' && dir.back() != '\\') dir = dir + sep;
+    for(unsigned int i=0;i<files.size();i++)
+    {
+        if(files[i].at(0) != '/' && files[i].at(0) != '\\')
+            files[i] = dir + files[i];
+    }
 
     return files.size();
 }

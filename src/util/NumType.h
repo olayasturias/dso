@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <cassert>
 #include "Eigen/Core"
 #include "sophus/sim3.hpp"
 #include "sophus/se3.hpp"

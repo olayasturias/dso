@@ -1,11 +1,13 @@
 FIND_PATH(CHOLMOD_INCLUDE_DIR NAMES cholmod.h amd.h camd.h
     PATHS
     ${SUITE_SPARSE_ROOT}/include
+    ${SUITE_SPARSE_ROOT}/include/suitesparse
     /usr/include/suitesparse
     /usr/include/ufsparse
     /opt/local/include/ufsparse
     /usr/local/include/ufsparse
     /sw/include/ufsparse
+    PATH_SUFFIXES suitesparse
   )
 
 FIND_LIBRARY(CHOLMOD_LIBRARY NAMES cholmod
@@ -15,6 +17,7 @@ FIND_LIBRARY(CHOLMOD_LIBRARY NAMES cholmod
      /usr/local/lib
      /opt/local/lib
      /sw/lib
+     PATH_SUFFIXES lib
    )
 
 FIND_LIBRARY(AMD_LIBRARY NAMES SHARED NAMES amd
@@ -101,6 +104,8 @@ ENDIF(CHOLMOD_INCLUDE_DIR AND CHOLMOD_LIBRARIES)
 # Look for csparse; note the difference in the directory specifications!
 FIND_PATH(CSPARSE_INCLUDE_DIR NAMES cs.h
   PATHS
+  ${SUITE_SPARSE_ROOT}/include
+  ${SUITE_SPARSE_ROOT}/include/suitesparse
   /usr/include/suitesparse
   /usr/include
   /opt/local/include
@@ -110,14 +115,17 @@ FIND_PATH(CSPARSE_INCLUDE_DIR NAMES cs.h
   /opt/local/include/ufsparse
   /usr/local/include/ufsparse
   /sw/include/ufsparse
+  PATH_SUFFIXES suitesparse
   )
 
 FIND_LIBRARY(CSPARSE_LIBRARY NAMES cxsparse
   PATHS
+  ${SUITE_SPARSE_ROOT}/lib
   /usr/lib
   /usr/local/lib
   /opt/local/lib
   /sw/lib
+  PATH_SUFFIXES lib
   )
 
 IF(CSPARSE_INCLUDE_DIR AND CSPARSE_LIBRARY)

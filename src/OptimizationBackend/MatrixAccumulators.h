@@ -25,7 +25,7 @@
 #pragma once
 #include "util/NumType.h"
 
-#if !defined(__SSE3__) && !defined(__SSE2__) && !defined(__SSE1__)
+#if !defined(__SSE3__) && !defined(__SSE2__) && !defined(__SSE1__) && !defined(_M_X64) && !defined(_M_IX86)
 #include "SSE2NEON.h"
 #endif
 

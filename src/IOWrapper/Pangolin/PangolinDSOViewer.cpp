@@ -26,6 +26,17 @@
 #include "PangolinDSOViewer.h"
 #include "KeyFrameDisplay.h"
 
+#ifndef _WIN32
+#include <sys/time.h>
+#else
+#include <chrono>
+namespace { inline void gettimeofday(struct timeval* tv, void*) {
+    auto now = std::chrono::system_clock::now().time_since_epoch();
+    tv->tv_sec  = (long)std::chrono::duration_cast<std::chrono::seconds>(now).count();
+    tv->tv_usec = (long)(std::chrono::duration_cast<std::chrono::microseconds>(now).count() % 1000000);
+}}
+#endif
+
 #include "util/settings.h"
 #include "util/globalCalib.h"
 #include "FullSystem/HessianBlocks.h"

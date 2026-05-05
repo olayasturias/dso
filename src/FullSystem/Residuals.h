@@ -36,14 +36,17 @@
 
 namespace dso
 {
-class PointHessian;
-class FrameHessian;
-class CalibHessian;
+struct PointHessian;
+struct FrameHessian;
+struct CalibHessian;
 
 class EFResidual;
 
 
 enum ResLocation {ACTIVE=0, LINEARIZED, MARGINALIZED, NONE};
+#ifdef IN
+#undef IN
+#endif
 enum ResState {IN=0, OOB, OUTLIER};
 
 struct FullJacRowT

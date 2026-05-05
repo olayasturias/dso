@@ -10,7 +10,7 @@ PROJECT(${PROJECT_NAME})
 CMAKE_MINIMUM_REQUIRED(VERSION 3.14)
 #set(CMAKE_VERBOSE_MAKEFILE ON)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_BUILD_TYPE Release)
 #set(CMAKE_BUILD_TYPE RelWithDebInfo)
@@ -30,30 +30,28 @@ find_package(Pangolin 0.8 QUIET)
 find_package(OpenCV QUIET)
 
 # flags
-if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "arm64") # OSX
-	set(CPU_CXX_FLAG -mcpu=apple-m1)
-    else()
-    	set(CPU_CXX_FLAG -mcpu=x86_64)
-    endif()
-else()
-    if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "armv7l") # OSX
-	set(CPU_CXX_FLAG "-march=native -mfpu=neon")
-    else()
-	set(CPU_CXX_FLAG -march=native)
-    endif()
-endif()
-
-add_definitions("-DENABLE_SSE")
-set(CMAKE_CXX_FLAGS
-  "${SSE_FLAGS} -O0 -g -std=c++0x ${CPU_CXX_FLAG}" # not optimized (debugging)
-  #  "${SSE_FLAGS} -O3 -g -std=c++0x ${CPU_CXX_FLAG}" # optimized
-#   "${SSE_FLAGS} -O3 -g -std=c++0x -fno-omit-frame-pointer" #idk
-)
-
 if (MSVC)
-     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /EHsc")
-endif (MSVC)
+    add_definitions("-DENABLE_SSE" "-DNOMINMAX" "-D_USE_MATH_DEFINES" "-DEIGEN_NO_DEPRECATED_WARNING")
+    add_compile_options(/EHsc /W1 /MP /wd4244 /wd4267 /wd4305 /wd4996)
+else()
+    if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "arm64")
+            set(CPU_CXX_FLAG -mcpu=apple-m1)
+        else()
+            set(CPU_CXX_FLAG -mcpu=x86_64)
+        endif()
+    else()
+        if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "armv7l")
+            set(CPU_CXX_FLAG "-march=native -mfpu=neon")
+        else()
+            set(CPU_CXX_FLAG -march=native)
+        endif()
+    endif()
+    add_definitions("-DENABLE_SSE")
+    set(CMAKE_CXX_FLAGS
+      "${SSE_FLAGS} -O0 -g -std=c++0x ${CPU_CXX_FLAG}"
+    )
+endif()
 
 # Sources files
 set(dso_SOURCE_FILES
@@ -138,26 +136,17 @@ add_library(dso ${dso_SOURCE_FILES} ${dso_opencv_SOURCE_FILES} ${dso_pangolin_SO
 #set_property( TARGET dso APPEND_STRING PROPERTY COMPILE_FLAGS -Wall )
 
 
-if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin") # OSX
-    set(BOOST_THREAD_LIBRARY boost_thread-mt)
-else()
-    set(BOOST_THREAD_LIBRARY boost_thread)
-endif()
-
 # build main executable (only if we have both OpenCV and Pangolin)
 if (OpenCV_FOUND AND Pangolin_FOUND)
 	message("--- compiling dso_dataset.")
 	add_executable(dso_dataset ${PROJECT_SOURCE_DIR}/src/main_dso_pangolin.cpp )
-    target_link_libraries(dso_dataset dso boost_system cxsparse ${BOOST_THREAD_LIBRARY} ${LIBZIP_LIBRARY} ${Pangolin_LIBRARIES} ${OpenCV_LIBS} )
+    target_link_libraries(dso_dataset dso Boost::system ${CSPARSE_LIBRARY} ${CHOLMOD_LIBRARIES} Boost::thread ${LIBZIP_LIBRARY} ${Pangolin_LIBRARIES} ${OpenCV_LIBS} )
 else()
 	message("--- not building dso_dataset, since either don't have openCV or Pangolin.")
 endif()
 
-enable_testing()
-
 target_link_libraries(
-  dso boost_system cxsparse ${BOOST_THREAD_LIBRARY} ${LIBZIP_LIBRARY} ${Pangolin_LIBRARIES} ${OpenCV_LIBS}
-  gtest_main
+  dso Boost::system ${CSPARSE_LIBRARY} ${CHOLMOD_LIBRARIES} Boost::thread ${LIBZIP_LIBRARY} ${Pangolin_LIBRARIES} ${OpenCV_LIBS}
 )
 
 

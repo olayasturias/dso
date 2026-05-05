@@ -28,7 +28,23 @@
 #include <signal.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <unistd.h>
+#ifdef _WIN32
+  #ifndef WIN32_LEAN_AND_MEAN
+  #define WIN32_LEAN_AND_MEAN
+  #endif
+  #include <winsock2.h>  // must precede windows.h to avoid winsock1 conflicts
+  #include <windows.h>
+  #include <chrono>
+  inline void usleep(long us) { std::this_thread::sleep_for(std::chrono::microseconds(us)); }
+  namespace { inline void gettimeofday(struct timeval* tv, void*) {
+      auto now = std::chrono::system_clock::now().time_since_epoch();
+      tv->tv_sec  = (long)std::chrono::duration_cast<std::chrono::seconds>(now).count();
+      tv->tv_usec = (long)(std::chrono::duration_cast<std::chrono::microseconds>(now).count() % 1000000);
+  }}
+#else
+  #include <unistd.h>
+  #include <sys/time.h>
+#endif
 
 #include "IOWrapper/Output3DWrapper.h"
 #include "IOWrapper/ImageDisplay.h"
@@ -81,6 +97,11 @@ void my_exit_handler(int s)
 
 void exitThread()
 {
+#ifdef _WIN32
+	signal(SIGINT, my_exit_handler);
+	firstRosSpin=true;
+	while(true) Sleep(1000);
+#else
 	struct sigaction sigIntHandler;
 	sigIntHandler.sa_handler = my_exit_handler;
 	sigemptyset(&sigIntHandler.sa_mask);
@@ -89,6 +110,7 @@ void exitThread()
 
 	firstRosSpin=true;
 	while(true) pause();
+#endif
 }
 
 
